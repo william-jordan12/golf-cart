@@ -1,31 +1,44 @@
 import HeroSection from "@/components/HeroSection";
 import WhyChooseUs from "@/components/WhyChooseUs";
+import Image from "next/image";
 import Link from "next/link";
 import { getProducts, getCategories } from "@/lib/db";
 
-const CATEGORY_ICONS = ["🚗", "🚚", "🚌", "🚙", "🚐"];
+const HERO_PRODUCT_IDS = [
+  "2026-club-car-lifted-onward",
+  "bintelli-nexus-1",
+  "star-ev-capella-lsv",
+  "star-ev-sirius-6-passenger",
+  "club-car-4-passenger-facing-forward",
+];
 
-function categoryIcon(name: string): string {
-  const n = name.toLowerCase();
-  if (n.includes("golf")) return "🚗";
-  if (n.includes("utility") || n.includes("cargo")) return "🚚";
-  if (n.includes("sightseeing") || n.includes("shuttle")) return "🚌";
-  if (n.includes("off-road") || n.includes("patrol") || n.includes("security")) return "🚙";
-  return "🚐";
-}
+const CATEGORY_IMAGES: Record<string, string> = {
+  "Electric Golf Carts": "https://static.wixstatic.com/media/9869a6_2289bc3d5953474aa8e13b8e44f011ac~mv2.jpg",
+  "Sightseeing & Shuttle Buses": "https://static.wixstatic.com/media/9869a6_278456e7d8954681855b341c34d5a894~mv2.jpg",
+  "Utility & Cargo Trucks": "https://static.wixstatic.com/media/0d1036_2c8fbe3d0aa94a489369515c406a21e6~mv2.jpg",
+};
 
 export default async function HomePage() {
   const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   const featuredProducts = products.slice(0, 4);
-  const categoryCards = categories.slice(0, 4).map((cat, idx) => ({
-    name: cat.name,
-    desc: `Explore our ${cat.name.toLowerCase()} range`,
-    icon: categoryIcon(cat.name) || CATEGORY_ICONS[idx % CATEGORY_ICONS.length],
-  }));
+
+  const heroSlides = HERO_PRODUCT_IDS
+    .map((id) => products.find((p) => p.id === id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p && p.image))
+    .map((p) => ({ src: p.image, alt: p.name }));
+
+  const categoryCards = categories.slice(0, 4).map((cat) => {
+    const preferred = products.find((p) => p.category === cat.name && p.image);
+    return {
+      name: cat.name,
+      desc: `Explore our ${cat.name.toLowerCase()} range`,
+      image: CATEGORY_IMAGES[cat.name] || preferred?.image || "",
+    };
+  });
 
   return (
     <>
-      <HeroSection />
+      <HeroSection slides={heroSlides} />
 
       <section className="py-16 bg-slate-50">
         <div className="max-w-7xl mx-auto px-4">
@@ -33,13 +46,26 @@ export default async function HomePage() {
             <h2 className="text-3xl font-bold text-slate-800">Our Product Range</h2>
             <p className="text-slate-500 mt-2 max-w-2xl mx-auto">Comprehensive electric vehicle solutions for every industry and application</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {categoryCards.map((cat) => (
               <Link key={cat.name} href={`/products?category=${encodeURIComponent(cat.name)}`}
-                className="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg hover:border-emerald-200 transition-all duration-300 group">
-                <div className="w-12 h-12 bg-emerald-50 rounded-lg flex items-center justify-center text-2xl mb-3 group-hover:bg-emerald-600 group-hover:text-white transition-colors">{cat.icon}</div>
-                <h3 className="text-base font-semibold text-slate-800 group-hover:text-emerald-600 transition-colors">{cat.name}</h3>
-                <p className="text-sm text-slate-500 mt-1">{cat.desc}</p>
+                className="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-xl hover:-translate-y-1 hover:border-emerald-200 transition-all duration-300 group flex flex-col">
+                <div className="relative h-48 overflow-hidden bg-slate-100">
+                  {cat.image ? (
+                    <Image src={cat.image} alt={cat.name} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-110 transition-transform duration-500" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                </div>
+                <div className="p-5 flex flex-col flex-1">
+                  <h3 className="text-base font-semibold text-slate-800 group-hover:text-emerald-600 transition-colors">{cat.name}</h3>
+                  <p className="text-sm text-slate-500 mt-1 flex-1">{cat.desc}</p>
+                  <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-emerald-600 group-hover:gap-2 transition-all">
+                    View Range
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
