@@ -85,7 +85,13 @@ export default async function HomePage() {
             {featuredProducts.map((product) => (
               <Link key={product.id} href={`/products?model=${product.id}`}
                 className="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg hover:border-emerald-200 transition-all duration-300 group">
-                <div className="h-44 bg-slate-100 flex items-center justify-center text-6xl text-slate-300 group-hover:scale-105 transition-transform duration-500">{'\u{1F697}'}</div>
+                <div className="relative h-44 bg-slate-100 overflow-hidden">
+                  {product.image ? (
+                    <Image src={product.image} alt={product.name} fill sizes="(max-width: 768px) 100vw, 25vw" className="object-cover group-hover:scale-110 transition-transform duration-500" />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300" />
+                  )}
+                </div>
                 <div className="p-4">
                   <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">{product.category}</span>
                   <h3 className="text-sm font-semibold text-slate-800 mt-1.5 group-hover:text-emerald-600 transition-colors">{product.name}</h3>
