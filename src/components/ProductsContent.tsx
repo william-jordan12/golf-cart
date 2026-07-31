@@ -1,25 +1,25 @@
 'use client';
 
-import { useState, useMemo, Suspense } from 'react';
+import { useState, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
-import products from '@/data/products.json';
+import type { Product } from '@/types';
 import { useFilterStore } from '@/store/useFilterStore';
 import FilterSidebar from '@/components/FilterSidebar';
 import ProductCard from '@/components/ProductCard';
 import ProductModal from '@/components/ProductModal';
 
-function ProductsContent() {
+export default function ProductsContent({ products, categories }: { products: Product[]; categories: string[] }) {
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get('category');
   const modelParam = searchParams.get('model');
-  const { searchQuery, categories, passengerCapacity, batteryType, viewMode, setViewMode, setSearchQuery, toggleCategory } = useFilterStore();
+  const { searchQuery, categories: selectedCategories, passengerCapacity, batteryType, viewMode, setViewMode, setSearchQuery, toggleCategory } = useFilterStore();
   const [selectedProductId, setSelectedProductId] = useState<string | null>(modelParam || null);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  if (categoryParam && categories.length === 0) toggleCategory(categoryParam);
+  if (categoryParam && selectedCategories.length === 0) toggleCategory(categoryParam);
 
   const filtered = useMemo(() => products.filter((p) => {
-    if (categories.length > 0 && !categories.includes(p.category)) return false;
+    if (selectedCategories.length > 0 && !selectedCategories.includes(p.category)) return false;
     if (passengerCapacity.length > 0 && !passengerCapacity.includes(p.specs.passengerCapacity)) return false;
     if (batteryType.length > 0 && !batteryType.includes(p.specs.batteryType)) return false;
     if (searchQuery) {
@@ -27,7 +27,7 @@ function ProductsContent() {
       if (!p.name.toLowerCase().includes(q) && !p.model.toLowerCase().includes(q) && !p.category.toLowerCase().includes(q)) return false;
     }
     return true;
-  }), [categories, passengerCapacity, batteryType, searchQuery]);
+  }), [products, selectedCategories, passengerCapacity, batteryType, searchQuery]);
 
   const selectedProduct = selectedProductId ? products.find((p) => p.id === selectedProductId) || null : null;
 
@@ -56,7 +56,7 @@ function ProductsContent() {
         </div>
 
         <div className="flex gap-8">
-          <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} lg:block`}><FilterSidebar /></div>
+          <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} lg:block`}><FilterSidebar categories={categories} /></div>
           <div className="flex-1 min-w-0">
             <div className="hidden lg:flex items-center justify-between mb-4">
               <div className="relative flex-1 max-w-md">
@@ -98,13 +98,5 @@ function ProductsContent() {
 
       {selectedProduct && <ProductModal product={selectedProduct} onClose={() => setSelectedProductId(null)} />}
     </div>
-  );
-}
-
-export default function ProductsPage() {
-  return (
-    <Suspense fallback={<div className="pt-28 pb-16 text-center"><p className="text-slate-500">Loading products...</p></div>}>
-      <ProductsContent />
-    </Suspense>
   );
 }

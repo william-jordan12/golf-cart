@@ -2,13 +2,13 @@
 
 import { useFilterStore } from '@/store/useFilterStore';
 
-const categories = ['Electric Golf Carts', 'Utility & Cargo Trucks', 'Sightseeing & Shuttle Buses', 'Off-Road/Hunting Buggies', 'Patrol & Emergency EVs'];
 const capacityOptions = [2, 4, 6, 8, 14, 23];
 const batteryOptions = ['Lithium-ion', 'Lead-acid'];
 
-export default function FilterSidebar() {
+export default function FilterSidebar({ categories }: { categories?: string[] }) {
   const { categories: selectedCategories, passengerCapacity, batteryType, toggleCategory, togglePassengerCapacity, toggleBatteryType, resetFilters } = useFilterStore();
   const hasActiveFilters = selectedCategories.length > 0 || passengerCapacity.length > 0 || batteryType.length > 0;
+  const categoryList = categories && categories.length > 0 ? categories : ['Electric Golf Carts', 'Utility & Cargo Trucks', 'Sightseeing & Shuttle Buses', 'Off-Road/Hunting Buggies', 'Patrol & Emergency EVs'];
 
   return (
     <aside className="w-full lg:w-64 shrink-0">
@@ -21,7 +21,7 @@ export default function FilterSidebar() {
         <div className="mb-5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Vehicle Category</h3>
           <div className="space-y-1.5">
-            {categories.map((cat) => (
+            {categoryList.map((cat) => (
               <label key={cat} className={`flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer transition-colors text-sm ${selectedCategories.includes(cat) ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50'}`}>
                 <input type="checkbox" checked={selectedCategories.includes(cat)} onChange={() => toggleCategory(cat)} className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
                 {cat}

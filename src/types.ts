@@ -1,0 +1,58 @@
+export interface ProductSpecs {
+  passengerCapacity: number;
+  motorPower: string;
+  batteryType: string;
+  batteryCapacity: string;
+  maxSpeed: string;
+  range: string;
+  dimensions: string;
+  loadCapacity: string;
+  controller: string;
+  brakingSystem: string;
+  chargingTime: string;
+}
+
+export interface ProductCustomization {
+  colors: string[];
+  enclosed: boolean;
+  solarRoof: boolean;
+  cargoBox: boolean;
+}
+
+export interface Product {
+  id: string;
+  model: string;
+  name: string;
+  category: string;
+  shortDescription: string;
+  description: string;
+  image: string;
+  images: string[];
+  specs: ProductSpecs;
+  customization: ProductCustomization;
+  features: string[];
+  certifications: string[];
+}
+
+export interface Category {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+export interface SiteSettings {
+  siteName: string;
+  email: string;
+  phone: string;
+  whatsappNumber: string;
+  whatsappText: string;
+  address: string;
+  facebook: string;
+  linkedin: string;
+}
+
+export interface AdminUser {
+  id: number;
+  username: string;
+  passwordHash: string;
+}

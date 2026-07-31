@@ -1,0 +1,300 @@
+import { Pool } from '@neondatabase/serverless';
+import bcrypt from 'bcryptjs';
+import type { Product, Category, SiteSettings, AdminUser } from '@/types';
+import seedProducts from '@/data/products.json';
+
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
+let ready: Promise<void> | null = null;
+
+function slugify(name: string): string {
+  return name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+function parseJson(value: unknown): any {
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+  return value;
+}
+
+export const DEFAULT_SETTINGS: Record<string, string> = {
+  siteName: 'Eagle EV',
+  email: 'sales@eagle-ev.com',
+  phone: '+86 123 456 7890',
+  whatsappNumber: '861234567890',
+  whatsappText: 'Chat on WhatsApp',
+  address: 'No. 1888, Suzhou Industrial Park, Jiangsu, China',
+  facebook: 'https://facebook.com/eagleev',
+  linkedin: 'https://linkedin.com/company/eagleev',
+};
+
+const SCHEMA_SQL = `
+  CREATE TABLE IF NOT EXISTS categories (
+    id SERIAL PRIMARY KEY,
+    name TEXT UNIQUE NOT NULL,
+    slug TEXT UNIQUE NOT NULL,
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE TABLE IF NOT EXISTS products (
+    id TEXT PRIMARY KEY,
+    model TEXT NOT NULL,
+    name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    "shortDescription" TEXT NOT NULL DEFAULT '',
+    description TEXT NOT NULL DEFAULT '',
+    image TEXT NOT NULL DEFAULT '',
+    images JSONB NOT NULL DEFAULT '[]',
+    specs JSONB NOT NULL DEFAULT '{}',
+    customization JSONB NOT NULL DEFAULT '{}',
+    features JSONB NOT NULL DEFAULT '[]',
+    certifications JSONB NOT NULL DEFAULT '[]',
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now(),
+    "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS admins (
+    id SERIAL PRIMARY KEY,
+    username TEXT UNIQUE NOT NULL,
+    "passwordHash" TEXT NOT NULL
+  );
+`;
+
+async function seed() {
+  const { rowCount: productCount } = await pool.query('SELECT 1 FROM products LIMIT 1');
+  if ((productCount ?? 0) === 0) {
+    for (const product of seedProducts as Product[]) {
+      await pool.query(
+        `INSERT INTO products (id, model, name, category, "shortDescription", description, image, images, specs, customization, features, certifications)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          product.id,
+          product.model,
+          product.name,
+          product.category,
+          product.shortDescription,
+          product.description,
+          product.image,
+          JSON.stringify(product.images),
+          JSON.stringify(product.specs),
+          JSON.stringify(product.customization),
+          JSON.stringify(product.features),
+          JSON.stringify(product.certifications),
+        ]
+      );
+    }
+  }
+
+  const { rowCount: categoryCount } = await pool.query('SELECT 1 FROM categories LIMIT 1');
+  if ((categoryCount ?? 0) === 0) {
+    const names = [...new Set((seedProducts as Product[]).map((p) => p.category))];
+    for (const name of names) {
+      await pool.query('INSERT INTO categories (name, slug) VALUES ($1, $2) ON CONFLICT (slug) DO NOTHING', [
+        name,
+        slugify(name),
+      ]);
+    }
+  }
+
+  const { rowCount: settingsCount } = await pool.query('SELECT 1 FROM settings LIMIT 1');
+  if ((settingsCount ?? 0) === 0) {
+    for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
+      await pool.query('INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING', [key, value]);
+    }
+  }
+
+  const { rowCount: adminCount } = await pool.query('SELECT 1 FROM admins LIMIT 1');
+  if ((adminCount ?? 0) === 0) {
+    const password = process.env.ADMIN_PASSWORD || 'admin123';
+    const passwordHash = await bcrypt.hash(password, 10);
+    await pool.query('INSERT INTO admins (username, "passwordHash") VALUES ($1, $2) ON CONFLICT (username) DO NOTHING', [
+      'admin',
+      passwordHash,
+    ]);
+  }
+}
+
+export function ensureDb(): Promise<void> {
+  if (!ready) {
+    ready = (async () => {
+      await pool.query(SCHEMA_SQL);
+      await seed();
+    })().catch((err) => {
+      ready = null;
+      throw err;
+    });
+  }
+  return ready;
+}
+
+export async function query<T extends Record<string, any> = any>(text: string, params: unknown[] = []): Promise<T[]> {
+  await ensureDb();
+  const result = await pool.query(text, params);
+  return (result.rows as T[]) ?? [];
+}
+
+export async function getProducts(): Promise<Product[]> {
+  const rows = await query<any>('SELECT * FROM products ORDER BY "createdAt" ASC, id ASC');
+  return rows.map((row) => ({
+    id: row.id,
+    model: row.model,
+    name: row.name,
+    category: row.category,
+    shortDescription: row.shortDescription,
+    description: row.description,
+    image: row.image,
+    images: parseJson(row.images) ?? [],
+    specs: parseJson(row.specs) ?? {},
+    customization: parseJson(row.customization) ?? {},
+    features: parseJson(row.features) ?? [],
+    certifications: parseJson(row.certifications) ?? [],
+  }));
+}
+
+export async function getProduct(id: string): Promise<Product | null> {
+  const rows = await query<any>('SELECT * FROM products WHERE id = $1', [id]);
+  if (rows.length === 0) return null;
+  const row = rows[0];
+  return {
+    id: row.id,
+    model: row.model,
+    name: row.name,
+    category: row.category,
+    shortDescription: row.shortDescription,
+    description: row.description,
+    image: row.image,
+    images: parseJson(row.images) ?? [],
+    specs: parseJson(row.specs) ?? {},
+    customization: parseJson(row.customization) ?? {},
+    features: parseJson(row.features) ?? [],
+    certifications: parseJson(row.certifications) ?? [],
+  };
+}
+
+export async function createProduct(product: Product): Promise<void> {
+  await query(
+    `INSERT INTO products (id, model, name, category, "shortDescription", description, image, images, specs, customization, features, certifications)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+    [
+      product.id,
+      product.model,
+      product.name,
+      product.category,
+      product.shortDescription,
+      product.description,
+      product.image,
+      JSON.stringify(product.images),
+      JSON.stringify(product.specs),
+      JSON.stringify(product.customization),
+      JSON.stringify(product.features),
+      JSON.stringify(product.certifications),
+    ]
+  );
+}
+
+export async function updateProduct(id: string, product: Product): Promise<void> {
+  await query(
+    `UPDATE products
+     SET model = $1, name = $2, category = $3, "shortDescription" = $4, description = $5, image = $6, images = $7, specs = $8, customization = $9, features = $10, certifications = $11, "updatedAt" = now()
+     WHERE id = $12`,
+    [
+      product.model,
+      product.name,
+      product.category,
+      product.shortDescription,
+      product.description,
+      product.image,
+      JSON.stringify(product.images),
+      JSON.stringify(product.specs),
+      JSON.stringify(product.customization),
+      JSON.stringify(product.features),
+      JSON.stringify(product.certifications),
+      id,
+    ]
+  );
+}
+
+export async function deleteProduct(id: string): Promise<void> {
+  await query('DELETE FROM products WHERE id = $1', [id]);
+}
+
+export async function getCategories(): Promise<Category[]> {
+  const rows = await query<any>('SELECT * FROM categories ORDER BY name ASC');
+  return rows.map((row) => ({ id: row.id, name: row.name, slug: row.slug }));
+}
+
+export async function createCategory(name: string): Promise<void> {
+  await query('INSERT INTO categories (name, slug) VALUES ($1, $2) ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name', [
+    name,
+    slugify(name),
+  ]);
+}
+
+export async function renameCategory(id: number, name: string): Promise<void> {
+  await query('UPDATE categories SET name = $1, slug = $2 WHERE id = $3', [name, slugify(name), id]);
+}
+
+export async function deleteCategory(id: number): Promise<void> {
+  await query('DELETE FROM categories WHERE id = $1', [id]);
+}
+
+export function getFallbackSettings(): SiteSettings {
+  return {
+    siteName: DEFAULT_SETTINGS.siteName,
+    email: DEFAULT_SETTINGS.email,
+    phone: DEFAULT_SETTINGS.phone,
+    whatsappNumber: DEFAULT_SETTINGS.whatsappNumber,
+    whatsappText: DEFAULT_SETTINGS.whatsappText,
+    address: DEFAULT_SETTINGS.address,
+    facebook: DEFAULT_SETTINGS.facebook,
+    linkedin: DEFAULT_SETTINGS.linkedin,
+  };
+}
+
+export async function getSettingsMap(): Promise<Record<string, string>> {
+  const rows = await query<{ key: string; value: string }>('SELECT key, value FROM settings');
+  const map: Record<string, string> = { ...DEFAULT_SETTINGS };
+  for (const row of rows) {
+    map[row.key] = row.value;
+  }
+  return map;
+}
+
+export async function getSettings(): Promise<SiteSettings> {
+  const map = await getSettingsMap();
+  return {
+    siteName: map.siteName,
+    email: map.email,
+    phone: map.phone,
+    whatsappNumber: map.whatsappNumber,
+    whatsappText: map.whatsappText,
+    address: map.address,
+    facebook: map.facebook,
+    linkedin: map.linkedin,
+  };
+}
+
+export async function updateSettings(entries: Record<string, string>): Promise<void> {
+  for (const [key, value] of Object.entries(entries)) {
+    await query('INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value', [
+      key,
+      value,
+    ]);
+  }
+}
+
+export async function getAdminByUsername(username: string): Promise<AdminUser | null> {
+  const rows = await query<AdminUser>('SELECT id, username, "passwordHash" FROM admins WHERE username = $1', [username]);
+  return rows.length > 0 ? rows[0] : null;
+}

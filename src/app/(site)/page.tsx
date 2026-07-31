@@ -1,10 +1,27 @@
 import HeroSection from "@/components/HeroSection";
 import WhyChooseUs from "@/components/WhyChooseUs";
 import Link from "next/link";
-import products from "@/data/products.json";
+import { getProducts, getCategories } from "@/lib/db";
 
-export default function HomePage() {
+const CATEGORY_ICONS = ["🚗", "🚚", "🚌", "🚙", "🚐"];
+
+function categoryIcon(name: string): string {
+  const n = name.toLowerCase();
+  if (n.includes("golf")) return "🚗";
+  if (n.includes("utility") || n.includes("cargo")) return "🚚";
+  if (n.includes("sightseeing") || n.includes("shuttle")) return "🚌";
+  if (n.includes("off-road") || n.includes("patrol") || n.includes("security")) return "🚙";
+  return "🚐";
+}
+
+export default async function HomePage() {
+  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   const featuredProducts = products.slice(0, 4);
+  const categoryCards = categories.slice(0, 4).map((cat, idx) => ({
+    name: cat.name,
+    desc: `Explore our ${cat.name.toLowerCase()} range`,
+    icon: categoryIcon(cat.name) || CATEGORY_ICONS[idx % CATEGORY_ICONS.length],
+  }));
 
   return (
     <>
@@ -17,12 +34,7 @@ export default function HomePage() {
             <p className="text-slate-500 mt-2 max-w-2xl mx-auto">Comprehensive electric vehicle solutions for every industry and application</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { name: "Electric Golf Carts", desc: "2-8 passenger luxury and standard models", icon: "\u{1F697}" },
-              { name: "Utility & Cargo Trucks", desc: "Heavy-duty electric transport solutions", icon: "\u{1F69A}" },
-              { name: "Sightseeing & Shuttle Buses", desc: "4-23 passenger shuttle buses", icon: "\u{1F68C}" },
-              { name: "Off-Road & Patrol EVs", desc: "Rugged terrain and security vehicles", icon: "\u{1F699}" },
-            ].map((cat) => (
+            {categoryCards.map((cat) => (
               <Link key={cat.name} href={`/products?category=${encodeURIComponent(cat.name)}`}
                 className="bg-white rounded-xl border border-slate-200 p-6 hover:shadow-lg hover:border-emerald-200 transition-all duration-300 group">
                 <div className="w-12 h-12 bg-emerald-50 rounded-lg flex items-center justify-center text-2xl mb-3 group-hover:bg-emerald-600 group-hover:text-white transition-colors">{cat.icon}</div>
