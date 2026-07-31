@@ -1,5 +1,7 @@
 import HeroSection from "@/components/HeroSection";
 import WhyChooseUs from "@/components/WhyChooseUs";
+import Testimonials from "@/components/Testimonials";
+import FaqSection from "@/components/FaqSection";
 import Image from "next/image";
 import Link from "next/link";
 import { getProducts, getCategories } from "@/lib/db";
@@ -108,6 +110,10 @@ export default async function HomePage() {
       </section>
 
       <WhyChooseUs />
+
+      <Testimonials />
+
+      <FaqSection />
 
       <section className="py-16 bg-emerald-600">
         <div className="max-w-7xl mx-auto px-4 text-center">

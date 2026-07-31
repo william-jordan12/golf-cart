@@ -8,13 +8,13 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-4">
           <div className="max-w-3xl">
             <h1 className="text-3xl font-bold text-slate-800">About Eagle EV</h1>
-            <p className="text-slate-500 mt-2">China&apos;s trusted electric vehicle manufacturer since 2000</p>
+            <p className="text-slate-500 mt-2">A trusted electric vehicle manufacturer since 2000</p>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-10">
             <div>
               <h2 className="text-xl font-semibold text-slate-800 mb-4">Our Story</h2>
               <div className="space-y-4 text-sm text-slate-600 leading-relaxed">
-                <p>Founded in the year 2000 in Suzhou Industrial Park, Eagle EV began with a vision to revolutionize short-distance electric transportation. What started as a small workshop has grown into one of China&apos;s premier electric vehicle manufacturers, with a 50,000-square-meter production facility and over 500 skilled employees.</p>
+                <p>Founded in the year 2000, Eagle EV began with a vision to revolutionize short-distance electric transportation. What started as a small workshop has grown into a premier electric vehicle manufacturer, with a 50,000-square-meter production facility and over 500 skilled employees.</p>
                 <p>For over 25 years, we have been committed to research, development, and manufacturing of high-quality electric vehicles. Our product line has expanded from simple golf carts to a comprehensive range including utility trucks, shuttle buses, off-road vehicles, and custom EV solutions for specialized applications.</p>
                 <p>Today, Eagle EV exports to over 100 countries across North America, Europe, Southeast Asia, Africa, and Oceania, serving golf courses, resorts, airports, industrial parks, government agencies, and commercial fleets worldwide.</p>
               </div>
@@ -22,7 +22,7 @@ export default function AboutPage() {
             <div className="bg-slate-50 rounded-xl p-6 border border-slate-200">
               <h2 className="text-xl font-semibold text-slate-800 mb-4">Company Profile</h2>
               <div className="space-y-3 text-sm">
-                {[{ label: "Founded", value: "2000" }, { label: "Headquarters", value: "Suzhou, Jiangsu, China" }, { label: "Facility Size", value: "50,000 sqm" }, { label: "Employees", value: "500+" }, { label: "Annual Production", value: "10,000+ vehicles" }, { label: "Export Countries", value: "100+" }, { label: "Certifications", value: "ISO9001, CE, EEC" }, { label: "R&D Team", value: "60+ engineers" }].map((item) => (
+                {[{ label: "Founded", value: "2000" }, { label: "Headquarters", value: "Global Operations" }, { label: "Facility Size", value: "50,000 sqm" }, { label: "Employees", value: "500+" }, { label: "Annual Production", value: "10,000+ vehicles" }, { label: "Export Countries", value: "100+" }, { label: "Certifications", value: "ISO9001, CE, EEC" }, { label: "R&D Team", value: "60+ engineers" }].map((item) => (
                   <div key={item.label} className="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
                     <span className="text-slate-500">{item.label}</span>
                     <span className="font-medium text-slate-800">{item.value}</span>

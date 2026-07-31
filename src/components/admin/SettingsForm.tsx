@@ -9,7 +9,7 @@ const FIELDS = [
   { key: 'phone', label: 'Phone Number', placeholder: '+86 123 456 7890' },
   { key: 'whatsappNumber', label: 'WhatsApp Number (digits only, incl. country code)', placeholder: '861234567890' },
   { key: 'whatsappText', label: 'WhatsApp Button Text', placeholder: 'Chat on WhatsApp' },
-  { key: 'address', label: 'Address', placeholder: 'No. 1888, Suzhou Industrial Park, Jiangsu, China' },
+  { key: 'address', label: 'Address', placeholder: 'Enter your company address' },
   { key: 'facebook', label: 'Facebook URL', placeholder: 'https://facebook.com/...', type: 'url' },
   { key: 'linkedin', label: 'LinkedIn URL', placeholder: 'https://linkedin.com/company/...', type: 'url' },
 ];

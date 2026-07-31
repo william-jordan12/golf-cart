@@ -18,7 +18,7 @@ export default function WhyChooseUs() {
       <div className="max-w-7xl mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-slate-800">Why Choose Eagle EV</h2>
-          <p className="text-slate-500 mt-2 max-w-2xl mx-auto">China&apos;s premier electric vehicle manufacturer with a quarter-century of innovation and excellence</p>
+          <p className="text-slate-500 mt-2 max-w-2xl mx-auto">A premier electric vehicle manufacturer with a quarter-century of innovation and excellence</p>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
           {stats.map((stat) => (

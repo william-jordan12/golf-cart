@@ -102,7 +102,7 @@ export default function HeroSection({ slides = DEFAULT_SLIDES }: { slides?: Hero
             <span className="block text-emerald-400 mt-2">for Global Industries</span>
           </h1>
           <p className="mt-4 text-lg text-slate-200 max-w-xl leading-relaxed drop-shadow-md">
-            China&apos;s leading B2B manufacturer of electric golf carts, utility trucks, shuttle buses, and custom EV solutions. Exporting to 100+ countries with full OEM/ODM capabilities.
+            A leading B2B manufacturer of electric golf carts, utility trucks, shuttle buses, and custom EV solutions. Exporting to 100+ countries with full OEM/ODM capabilities.
           </p>
           <div className="flex flex-wrap gap-3 mt-8">
             <Link href="/products" className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:shadow-lg hover:shadow-emerald-600/25">Explore Products</Link>

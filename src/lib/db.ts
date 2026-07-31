@@ -28,7 +28,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   phone: '+86 123 456 7890',
   whatsappNumber: '861234567890',
   whatsappText: 'Chat on WhatsApp',
-  address: 'No. 1888, Suzhou Industrial Park, Jiangsu, China',
+  address: 'No. 1888, Global Industrial Park',
   facebook: 'https://facebook.com/eagleev',
   linkedin: 'https://linkedin.com/company/eagleev',
 };

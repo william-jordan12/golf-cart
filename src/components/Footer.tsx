@@ -19,7 +19,7 @@ export default function Footer({ settings, categories }: { settings: SiteSetting
               </div>
               <span className="text-xl font-bold">{firstName}{firstName && ' '}<span className="text-emerald-400">{lastName}</span></span>
             </div>
-            <p className="text-slate-400 text-sm leading-relaxed">China&apos;s leading manufacturer of electric vehicles since 2000. ISO9001 &amp; CE certified, exporting to over 100 countries worldwide.</p>
+            <p className="text-slate-400 text-sm leading-relaxed">A leading manufacturer of electric vehicles since 2000. ISO9001 &amp; CE certified, exporting to over 100 countries worldwide.</p>
           </div>
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wider text-emerald-400 mb-4">Products</h3>

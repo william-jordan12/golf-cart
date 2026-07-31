@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { getSettings, getFallbackSettings } from "@/lib/db";
 import type { SiteSettings } from "@/types";
+import CookieConsent from "@/components/CookieConsent";
+import FaqChatbot from "@/components/FaqChatbot";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -16,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteName = settings.siteName || "Eagle EV";
   const title = `${siteName} | Premium Electric Vehicle Manufacturer - Golf Carts, Utility Trucks & Shuttle Buses`;
   const description =
-    "China's leading B2B manufacturer of electric golf carts, utility trucks, sightseeing shuttles, and custom EV solutions. ISO9001 & CE certified. Exporting to 100+ countries since 2000.";
+    "A leading B2B manufacturer of electric golf carts, utility trucks, sightseeing shuttles, and custom EV solutions. ISO9001 & CE certified. Exporting to 100+ countries since 2000.";
   return {
     title,
     description,
@@ -28,7 +30,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-slate-50">{children}</body>
+      <body className="min-h-full flex flex-col bg-slate-50">
+        {children}
+        <CookieConsent />
+        <FaqChatbot />
+      </body>
     </html>
   );
 }
