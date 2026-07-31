@@ -79,7 +79,7 @@ export default function Testimonials() {
   const visible = filter === 0 ? REVIEWS : REVIEWS.filter((r) => r.rating === filter);
 
   return (
-    <section className="py-16 bg-slate-50">
+    <section id="reviews" className="py-16 bg-slate-50 scroll-mt-16">
       <div className="max-w-7xl mx-auto px-4">
         <div className="text-center mb-10">
           <h2 className="text-3xl font-bold text-slate-800">Customer Reviews</h2>

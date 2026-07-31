@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useInquiryStore, type InquiryItem } from '@/store/useInquiryStore';
 import { PAYMENT_METHODS, CONTACT_PREFERENCES, type SiteSettings } from '@/types';
+import PaymentLogo from './PaymentLogo';
 
 interface FormState {
   fullName: string;
@@ -230,14 +231,15 @@ export default function CheckoutFlow({ settings }: { settings: SiteSettings }) {
                   key={method}
                   type="button"
                   onClick={() => { set('paymentMethod', method); setErrors((err) => ({ ...err, paymentMethod: '' })); }}
-                  className={`flex items-center gap-2 px-3 py-3 rounded-lg border text-left transition-all ${
+                  className={`relative flex flex-col items-center gap-2.5 px-3 py-3 rounded-xl border transition-all ${
                     selected ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-500' : 'border-slate-300 hover:border-emerald-300 hover:bg-slate-50'
                   }`}
                 >
-                  <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${selected ? 'border-emerald-600' : 'border-slate-300'}`}>
+                  <span className={`absolute top-2 right-2 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${selected ? 'border-emerald-600' : 'border-slate-300'}`}>
                     {selected && <span className="w-2 h-2 rounded-full bg-emerald-600" />}
                   </span>
-                  <span className="text-sm font-medium text-slate-800">{method}</span>
+                  <PaymentLogo method={method} />
+                  <span className="text-xs font-medium text-slate-800 text-center leading-tight">{method}</span>
                 </button>
               );
             })}

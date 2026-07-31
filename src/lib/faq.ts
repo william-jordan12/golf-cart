@@ -42,7 +42,7 @@ export const FAQS: FaqItem[] = [
   },
   {
     question: 'Do you ship internationally?',
-    answer: 'Yes, we export to 100+ countries across North America, Europe, Southeast Asia, Africa, and Oceania. We handle ocean freight, LCL/FCL containers, and provide all export documentation including certificates of origin.',
+    answer: 'Yes — we offer worldwide delivery. We export to 100+ countries across North America, Europe, Southeast Asia, Africa, and Oceania. We handle ocean freight, LCL/FCL containers, door-to-door shipping, and provide all export documentation including certificates of origin.',
     keywords: ['ship', 'shipping', 'international', 'export', 'freight', 'port', 'container', 'overseas', 'import', 'worldwide', 'delivery'],
   },
   {
