@@ -1,6 +1,9 @@
 import type { Product } from '@/types';
 
 function splitList(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.map((s) => String(s).trim()).filter(Boolean);
+  }
   if (typeof value === 'string') {
     return value
       .split(',')

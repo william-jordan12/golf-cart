@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { productToForm } from '@/lib/product-form';
+import ImageUploader from '@/components/admin/ImageUploader';
 import type { Product, Category } from '@/types';
 
 const inputClass = 'w-full px-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-white';
@@ -11,7 +12,10 @@ const labelClass = 'block text-xs font-medium text-slate-600 mb-1';
 export default function ProductForm({ product, categories }: { product?: Product | null; categories: Category[] }) {
   const router = useRouter();
   const isEdit = Boolean(product);
-  const [form, setForm] = useState<Record<string, any>>(() => (product ? productToForm(product) : {}));
+  const [form, setForm] = useState<Record<string, any>>(() => {
+    const base = product ? productToForm(product) : {};
+    return { ...base, image: product ? product.image : '', images: product ? product.images : [] };
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -71,9 +75,11 @@ export default function ProductForm({ product, categories }: { product?: Product
               {categoryNames.map((name) => <option key={name} value={name} />)}
             </datalist>
           </div>
-          <div>
-            <label className={labelClass}>Main Image URL</label>
-            <input value={form.image || ''} onChange={(e) => set('image', e.target.value)} className={inputClass} placeholder="/images/placeholder-ev.svg" />
+          <div className="sm:col-span-2">
+            <ImageUploader label="Main Image" images={form.image ? [form.image] : []} onChange={(list) => set('image', list[0] || '')} />
+          </div>
+          <div className="sm:col-span-2">
+            <ImageUploader label="Gallery Images (drag multiple)" images={form.images || []} onChange={(list) => set('images', list)} multiple />
           </div>
           <div className="sm:col-span-2">
             <label className={labelClass}>Short Description</label>
@@ -82,10 +88,6 @@ export default function ProductForm({ product, categories }: { product?: Product
           <div className="sm:col-span-2">
             <label className={labelClass}>Full Description</label>
             <textarea rows={3} value={form.description || ''} onChange={(e) => set('description', e.target.value)} className={`${inputClass} resize-none`} placeholder="Detailed product description" />
-          </div>
-          <div className="sm:col-span-2">
-            <label className={labelClass}>Gallery Image URLs (comma separated)</label>
-            <input value={form.images || ''} onChange={(e) => set('images', e.target.value)} className={inputClass} placeholder="/images/placeholder-ev.svg, /images/placeholder-ev-2.svg" />
           </div>
         </div>
       </div>

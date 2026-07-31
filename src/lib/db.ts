@@ -68,6 +68,13 @@ const SCHEMA_SQL = `
     username TEXT UNIQUE NOT NULL,
     "passwordHash" TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS images (
+    id TEXT PRIMARY KEY,
+    data TEXT NOT NULL,
+    mime TEXT NOT NULL DEFAULT 'image/jpeg',
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
 `;
 
 async function seed() {
@@ -296,5 +303,14 @@ export async function updateSettings(entries: Record<string, string>): Promise<v
 
 export async function getAdminByUsername(username: string): Promise<AdminUser | null> {
   const rows = await query<AdminUser>('SELECT id, username, "passwordHash" FROM admins WHERE username = $1', [username]);
+  return rows.length > 0 ? rows[0] : null;
+}
+
+export async function saveImage(id: string, data: string, mime: string): Promise<void> {
+  await query('INSERT INTO images (id, data, mime) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING', [id, data, mime]);
+}
+
+export async function getImage(id: string): Promise<{ data: string; mime: string } | null> {
+  const rows = await query<{ data: string; mime: string }>('SELECT data, mime FROM images WHERE id = $1', [id]);
   return rows.length > 0 ? rows[0] : null;
 }
