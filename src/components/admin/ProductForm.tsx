@@ -75,6 +75,10 @@ export default function ProductForm({ product, categories }: { product?: Product
               {categoryNames.map((name) => <option key={name} value={name} />)}
             </datalist>
           </div>
+          <div>
+            <label className={labelClass}>Price (USD)</label>
+            <input value={form.price || ''} onChange={(e) => set('price', e.target.value)} className={inputClass} placeholder="9,995" />
+          </div>
           <div className="sm:col-span-2">
             <ImageUploader label="Main Image" images={form.image ? [form.image] : []} onChange={(list) => set('image', list[0] || '')} />
           </div>

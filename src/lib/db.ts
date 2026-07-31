@@ -46,6 +46,7 @@ const SCHEMA_SQL = `
     model TEXT NOT NULL,
     name TEXT NOT NULL,
     category TEXT NOT NULL,
+    price TEXT NOT NULL DEFAULT '',
     "shortDescription" TEXT NOT NULL DEFAULT '',
     description TEXT NOT NULL DEFAULT '',
     image TEXT NOT NULL DEFAULT '',
@@ -57,6 +58,8 @@ const SCHEMA_SQL = `
     "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now(),
     "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT now()
   );
+
+  ALTER TABLE products ADD COLUMN IF NOT EXISTS price TEXT NOT NULL DEFAULT '';
 
   CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
@@ -97,14 +100,15 @@ async function seed() {
   if ((productCount ?? 0) === 0) {
     for (const product of seedProducts as Product[]) {
       await pool.query(
-        `INSERT INTO products (id, model, name, category, "shortDescription", description, image, images, specs, customization, features, certifications)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+        `INSERT INTO products (id, model, name, category, price, "shortDescription", description, image, images, specs, customization, features, certifications)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
          ON CONFLICT (id) DO NOTHING`,
         [
           product.id,
           product.model,
           product.name,
           product.category,
+          product.price || '',
           product.shortDescription,
           product.description,
           product.image,
@@ -173,6 +177,7 @@ export async function getProducts(): Promise<Product[]> {
     model: row.model,
     name: row.name,
     category: row.category,
+    price: row.price || '',
     shortDescription: row.shortDescription,
     description: row.description,
     image: row.image,
@@ -193,6 +198,7 @@ export async function getProduct(id: string): Promise<Product | null> {
     model: row.model,
     name: row.name,
     category: row.category,
+    price: row.price || '',
     shortDescription: row.shortDescription,
     description: row.description,
     image: row.image,
@@ -206,13 +212,14 @@ export async function getProduct(id: string): Promise<Product | null> {
 
 export async function createProduct(product: Product): Promise<void> {
   await query(
-    `INSERT INTO products (id, model, name, category, "shortDescription", description, image, images, specs, customization, features, certifications)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+    `INSERT INTO products (id, model, name, category, price, "shortDescription", description, image, images, specs, customization, features, certifications)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
     [
       product.id,
       product.model,
       product.name,
       product.category,
+      product.price || '',
       product.shortDescription,
       product.description,
       product.image,
@@ -228,12 +235,13 @@ export async function createProduct(product: Product): Promise<void> {
 export async function updateProduct(id: string, product: Product): Promise<void> {
   await query(
     `UPDATE products
-     SET model = $1, name = $2, category = $3, "shortDescription" = $4, description = $5, image = $6, images = $7, specs = $8, customization = $9, features = $10, certifications = $11, "updatedAt" = now()
-     WHERE id = $12`,
+     SET model = $1, name = $2, category = $3, price = $4, "shortDescription" = $5, description = $6, image = $7, images = $8, specs = $9, customization = $10, features = $11, certifications = $12, "updatedAt" = now()
+     WHERE id = $13`,
     [
       product.model,
       product.name,
       product.category,
+      product.price || '',
       product.shortDescription,
       product.description,
       product.image,
@@ -249,6 +257,22 @@ export async function updateProduct(id: string, product: Product): Promise<void>
 
 export async function deleteProduct(id: string): Promise<void> {
   await query('DELETE FROM products WHERE id = $1', [id]);
+}
+
+export async function replaceAllProducts(products: Product[]): Promise<void> {
+  await query('DELETE FROM products');
+  await query('DELETE FROM categories');
+  await query("SELECT setval(pg_get_serial_sequence('categories', 'id'), 1, false)");
+  const categoryNames = [...new Set(products.map((p) => p.category).filter(Boolean))];
+  for (const name of categoryNames) {
+    await query('INSERT INTO categories (name, slug) VALUES ($1, $2) ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name', [
+      name,
+      slugify(name),
+    ]);
+  }
+  for (const product of products) {
+    await createProduct(product);
+  }
 }
 
 export async function getCategories(): Promise<Category[]> {

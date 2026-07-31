@@ -24,6 +24,7 @@ export interface Product {
   model: string;
   name: string;
   category: string;
+  price: string;
   shortDescription: string;
   description: string;
   image: string;

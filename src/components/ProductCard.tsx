@@ -5,15 +5,23 @@ import { useState } from 'react';
 import { useInquiryStore } from '@/store/useInquiryStore';
 
 interface ProductCardProps {
-  product: { id: string; model: string; name: string; category: string; shortDescription: string; image: string; specs: { batteryType: string; passengerCapacity: number; motorPower: string; maxSpeed: string }; features: string[] };
+  product: { id: string; model: string; name: string; category: string; price: string; shortDescription: string; image: string; specs: { batteryType: string; passengerCapacity: number; motorPower: string; maxSpeed: string }; features: string[] };
   onViewDetails: () => void;
   viewMode: 'grid' | 'list';
+}
+
+function formatPrice(price: string): string {
+  const clean = price.replace(/[^0-9.]/g, '');
+  const num = Number(clean);
+  if (!price || !Number.isFinite(num) || num <= 0) return '';
+  return `$${num.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 }
 
 export default function ProductCard({ product, onViewDetails, viewMode }: ProductCardProps) {
   const [imgError, setImgError] = useState(false);
   const addItem = useInquiryStore((s) => s.addItem);
   const openDrawer = useInquiryStore((s) => s.openDrawer);
+  const priceLabel = formatPrice(product.price);
 
   const handleAddToBasket = () => { addItem({ productId: product.id, model: product.model, name: product.name, quantity: 1 }); openDrawer(); };
 
@@ -32,6 +40,7 @@ export default function ProductCard({ product, onViewDetails, viewMode }: Produc
             <div>
               <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">{product.category}</span>
               <h3 className="text-base font-semibold text-slate-800 mt-1">{product.name}</h3>
+              {priceLabel && <p className="text-lg font-bold text-emerald-700 mt-1">{priceLabel}</p>}
               <p className="text-xs text-slate-500 font-mono">Model: {product.model}</p>
             </div>
           </div>
@@ -64,6 +73,7 @@ export default function ProductCard({ product, onViewDetails, viewMode }: Produc
       <div className="p-5 flex flex-col flex-1">
         <div className="flex-1">
           <h3 className="text-base font-semibold text-slate-800 group-hover:text-emerald-600 transition-colors">{product.name}</h3>
+          {priceLabel && <p className="text-lg font-bold text-emerald-700 mt-1">{priceLabel}</p>}
           <p className="text-xs text-slate-500 font-mono mt-0.5">Model: {product.model}</p>
           <p className="text-sm text-slate-600 mt-2 line-clamp-2">{product.shortDescription}</p>
           <div className="flex flex-wrap gap-1.5 mt-3">

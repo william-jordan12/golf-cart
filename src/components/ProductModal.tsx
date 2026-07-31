@@ -4,6 +4,13 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { useInquiryStore } from '@/store/useInquiryStore';
 
+function formatPrice(price: string): string {
+  const clean = price.replace(/[^0-9.]/g, '');
+  const num = Number(clean);
+  if (!price || !Number.isFinite(num) || num <= 0) return '';
+  return `$${num.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+}
+
 export default function ProductModal({ product, onClose }: { product: any; onClose: () => void }) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedColor, setSelectedColor] = useState(product.customization.colors[0]);
@@ -30,6 +37,7 @@ export default function ProductModal({ product, onClose }: { product: any; onClo
               <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">{product.category}</span>
               <h2 className="text-lg font-semibold text-slate-800 mt-1">{product.name}</h2>
               <p className="text-xs text-slate-500 font-mono">Model: {product.model}</p>
+              {formatPrice(product.price) && <p className="text-2xl font-bold text-emerald-700 mt-1">{formatPrice(product.price)}</p>}
             </div>
             <button onClick={onClose} className="p-1.5 hover:bg-slate-100 rounded-lg transition-colors"><svg className="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg></button>
           </div>

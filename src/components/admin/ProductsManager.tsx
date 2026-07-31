@@ -5,6 +5,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Product } from '@/types';
 
+function formatPrice(price: string): string {
+  const clean = price.replace(/[^0-9.]/g, '');
+  const num = Number(clean);
+  if (!price || !Number.isFinite(num) || num <= 0) return '';
+  return `$${num.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+}
+
 export default function ProductsManager({ products }: { products: Product[] }) {
   const router = useRouter();
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -47,6 +54,7 @@ export default function ProductsManager({ products }: { products: Product[] }) {
                   <th className="px-4 py-3 font-medium">Model</th>
                   <th className="px-4 py-3 font-medium">Name</th>
                   <th className="px-4 py-3 font-medium">Category</th>
+                  <th className="px-4 py-3 font-medium">Price</th>
                   <th className="px-4 py-3 font-medium">Capacity</th>
                   <th className="px-4 py-3 font-medium">Battery</th>
                   <th className="px-4 py-3 font-medium text-right">Actions</th>
@@ -58,6 +66,7 @@ export default function ProductsManager({ products }: { products: Product[] }) {
                     <td className="px-4 py-3 font-mono text-slate-700 whitespace-nowrap">{product.model}</td>
                     <td className="px-4 py-3 text-slate-700 max-w-[280px] truncate">{product.name}</td>
                     <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{product.category}</td>
+                    <td className="px-4 py-3 text-emerald-700 font-semibold whitespace-nowrap">{formatPrice(product.price)}</td>
                     <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{product.specs.passengerCapacity} seats</td>
                     <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{product.specs.batteryType}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-right">
