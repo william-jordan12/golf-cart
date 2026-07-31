@@ -1,0 +1,13 @@
+<svg width="800" height="600" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="600" fill="#eff6ff"/>
+  <rect x="100" y="150" width="600" height="300" rx="20" fill="#bfdbfe"/>
+  <rect x="150" y="200" width="180" height="100" rx="10" fill="#93c5fd"/>
+  <rect x="470" y="200" width="180" height="100" rx="10" fill="#93c5fd"/>
+  <rect x="200" y="340" width="400" height="60" rx="30" fill="#60a5fa"/>
+  <circle cx="250" cy="430" r="40" fill="#3b82f6"/>
+  <circle cx="550" cy="430" r="40" fill="#3b82f6"/>
+  <rect x="350" y="180" width="100" height="40" rx="8" fill="#2563eb"/>
+  <text x="400" y="207" text-anchor="middle" fill="white" font-size="16" font-weight="bold" font-family="sans-serif">EV</text>
+  <text x="400" y="520" text-anchor="middle" fill="#2563eb" font-size="20" font-family="sans-serif" font-weight="600">Eagle EV Product</text>
+  <text x="400" y="545" text-anchor="middle" fill="#3b82f6" font-size="14" font-family="sans-serif">Electric Vehicle Placeholder</text>
+</svg>
