@@ -56,3 +56,42 @@ export interface AdminUser {
   username: string;
   passwordHash: string;
 }
+
+export interface OrderItem {
+  productId: string;
+  model: string;
+  name: string;
+  quantity: number;
+}
+
+export interface Order {
+  id: string;
+  items: OrderItem[];
+  fullName: string;
+  email: string;
+  phone: string;
+  shippingAddress: string;
+  billingAddress: string;
+  paymentMethod: string;
+  contactPreference: string;
+  notes: string;
+  status: string;
+  createdAt: string;
+}
+
+export const PAYMENT_METHODS = [
+  'Cash App',
+  'PayPal',
+  'Venmo',
+  'Zelle',
+  'Bitcoin',
+  'Apple Pay',
+  'Chime',
+  'Bank Transfer',
+  'Cryptocurrency (General)',
+  'Wire Transfer',
+] as const;
+
+export const CONTACT_PREFERENCES = ['WhatsApp', 'Email'] as const;
+
+export const ORDER_STATUSES = ['new', 'contacted', 'completed', 'cancelled'] as const;

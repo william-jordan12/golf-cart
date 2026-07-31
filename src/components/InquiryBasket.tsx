@@ -1,15 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useInquiryStore } from '@/store/useInquiryStore';
 
 export default function InquiryBasket() {
+  const router = useRouter();
   const { items, isDrawerOpen, closeDrawer, removeItem, updateQuantity, clearAll } = useInquiryStore();
-  const [submitted, setSubmitted] = useState(false);
-  const [form, setForm] = useState({ name: '', company: '', country: '', email: '', notes: '' });
 
-  const handleSubmit = (e: React.FormEvent) => { e.preventDefault(); setSubmitted(true); };
   const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
+
+  const goToCheckout = () => {
+    closeDrawer();
+    router.push('/checkout');
+  };
 
   return (
     <>
@@ -53,32 +56,19 @@ export default function InquiryBasket() {
             )}
           </div>
 
-          {items.length > 0 && !submitted && (
+          {items.length > 0 && (
             <div className="border-t border-slate-200 px-6 py-4">
-              <form onSubmit={handleSubmit} className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <input type="text" placeholder="Your Name *" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-                  <input type="text" placeholder="Company *" required value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <input type="text" placeholder="Country *" required value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-                  <input type="email" placeholder="Email *" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-                </div>
-                <textarea placeholder="Additional requirements..." rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 resize-none" />
-                <div className="flex gap-2">
-                  <button type="submit" className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2.5 rounded-lg transition-colors">Submit Quote Request</button>
-                  <button type="button" onClick={clearAll} className="px-4 text-sm text-slate-500 hover:text-red-500 transition-colors">Clear All</button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {submitted && (
-            <div className="border-t border-slate-200 px-6 py-6 text-center">
-              <svg className="w-12 h-12 mx-auto text-emerald-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              <p className="text-sm font-medium text-slate-800">Quote Request Submitted!</p>
-              <p className="text-xs text-slate-500 mt-1">Our sales team will respond within 24 hours.</p>
-              <button onClick={() => { clearAll(); setSubmitted(false); closeDrawer(); }} className="mt-3 text-sm text-emerald-600 hover:text-emerald-700 font-medium transition-colors">Close</button>
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-sm font-medium text-slate-700">Total quantity</span>
+                <span className="text-lg font-bold text-slate-800">{totalItems}</span>
+              </div>
+              <div className="flex gap-2">
+                <button onClick={goToCheckout} className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2.5 rounded-lg transition-colors">
+                  Proceed to Checkout
+                </button>
+                <button type="button" onClick={clearAll} className="px-4 text-sm text-slate-500 hover:text-red-500 transition-colors">Clear All</button>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-2 text-center">You'll provide contact, shipping, and payment details on the next step.</p>
             </div>
           )}
         </div>

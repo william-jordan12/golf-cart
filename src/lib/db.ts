@@ -1,6 +1,6 @@
 import { Pool } from '@neondatabase/serverless';
 import bcrypt from 'bcryptjs';
-import type { Product, Category, SiteSettings, AdminUser } from '@/types';
+import type { Product, Category, SiteSettings, AdminUser, Order } from '@/types';
 import seedProducts from '@/data/products.json';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -73,6 +73,21 @@ const SCHEMA_SQL = `
     id TEXT PRIMARY KEY,
     data TEXT NOT NULL,
     mime TEXT NOT NULL DEFAULT 'image/jpeg',
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE TABLE IF NOT EXISTS orders (
+    id TEXT PRIMARY KEY,
+    items JSONB NOT NULL DEFAULT '[]',
+    "fullName" TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    "shippingAddress" TEXT NOT NULL,
+    "billingAddress" TEXT NOT NULL,
+    "paymentMethod" TEXT NOT NULL,
+    "contactPreference" TEXT NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'new',
     "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now()
   );
 `;
@@ -313,4 +328,66 @@ export async function saveImage(id: string, data: string, mime: string): Promise
 export async function getImage(id: string): Promise<{ data: string; mime: string } | null> {
   const rows = await query<{ data: string; mime: string }>('SELECT data, mime FROM images WHERE id = $1', [id]);
   return rows.length > 0 ? rows[0] : null;
+}
+
+export async function createOrder(order: Order): Promise<void> {
+  await query(
+    `INSERT INTO orders (id, items, "fullName", email, phone, "shippingAddress", "billingAddress", "paymentMethod", "contactPreference", notes, status)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+    [
+      order.id,
+      JSON.stringify(order.items),
+      order.fullName,
+      order.email,
+      order.phone,
+      order.shippingAddress,
+      order.billingAddress,
+      order.paymentMethod,
+      order.contactPreference,
+      order.notes,
+      order.status,
+    ]
+  );
+}
+
+export async function getOrders(): Promise<Order[]> {
+  const rows = await query<any>('SELECT * FROM orders ORDER BY "createdAt" DESC');
+  return rows.map((row) => ({
+    id: row.id,
+    items: parseJson(row.items) ?? [],
+    fullName: row.fullName,
+    email: row.email,
+    phone: row.phone,
+    shippingAddress: row.shippingAddress,
+    billingAddress: row.billingAddress,
+    paymentMethod: row.paymentMethod,
+    contactPreference: row.contactPreference,
+    notes: row.notes,
+    status: row.status,
+    createdAt: row.createdAt,
+  }));
+}
+
+export async function getOrder(id: string): Promise<Order | null> {
+  const rows = await query<any>('SELECT * FROM orders WHERE id = $1', [id]);
+  if (rows.length === 0) return null;
+  const row = rows[0];
+  return {
+    id: row.id,
+    items: parseJson(row.items) ?? [],
+    fullName: row.fullName,
+    email: row.email,
+    phone: row.phone,
+    shippingAddress: row.shippingAddress,
+    billingAddress: row.billingAddress,
+    paymentMethod: row.paymentMethod,
+    contactPreference: row.contactPreference,
+    notes: row.notes,
+    status: row.status,
+    createdAt: row.createdAt,
+  };
+}
+
+export async function updateOrderStatus(id: string, status: string): Promise<void> {
+  await query('UPDATE orders SET status = $1 WHERE id = $2', [status, id]);
 }

@@ -1,16 +1,17 @@
 import Link from 'next/link';
-import { getProducts, getCategories, getSettingsMap } from '@/lib/db';
+import { getProducts, getCategories, getSettingsMap, getOrders } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboard() {
-  const [products, categories, settings] = await Promise.all([getProducts(), getCategories(), getSettingsMap()]);
+  const [products, categories, orders] = await Promise.all([getProducts(), getCategories(), getOrders()]);
+  const newOrders = orders.filter((o) => o.status === 'new').length;
 
   const stats = [
     { label: 'Products', value: products.length, href: '/admin/products' },
     { label: 'Categories', value: categories.length, href: '/admin/categories' },
-    { label: 'Contact Email', value: settings.email || '—', href: '/admin/settings' },
-    { label: 'WhatsApp', value: settings.whatsappNumber || '—', href: '/admin/settings' },
+    { label: 'Orders', value: orders.length, href: '/admin/orders' },
+    { label: 'New Orders', value: newOrders, href: '/admin/orders' },
   ];
 
   return (
@@ -30,9 +31,9 @@ export default async function AdminDashboard() {
           <h3 className="font-semibold mb-1">Add New Product</h3>
           <p className="text-sm text-emerald-100">Create a new vehicle listing in the catalog</p>
         </Link>
-        <Link href="/admin/categories" className="bg-white hover:bg-slate-50 text-slate-800 rounded-xl border border-slate-200 p-6 transition-colors">
-          <h3 className="font-semibold mb-1">Manage Categories</h3>
-          <p className="text-sm text-slate-500">Add or rename product categories</p>
+        <Link href="/admin/orders" className="bg-white hover:bg-slate-50 text-slate-800 rounded-xl border border-slate-200 p-6 transition-colors">
+          <h3 className="font-semibold mb-1">Review Orders</h3>
+          <p className="text-sm text-slate-500">View checkout submissions and update their status</p>
         </Link>
         <Link href="/admin/settings" className="bg-white hover:bg-slate-50 text-slate-800 rounded-xl border border-slate-200 p-6 transition-colors">
           <h3 className="font-semibold mb-1">Contact Settings</h3>
