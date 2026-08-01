@@ -80,7 +80,7 @@ export default function ProductsContent({ products, categories }: { products: Pr
                 <p className="text-slate-400 text-sm mt-1">Try adjusting your selection</p>
               </div>
             ) : viewMode === 'grid' ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6">
                 {filtered.map((product) => (
                   <ProductCard key={product.id} product={product} viewMode="grid" onViewDetails={() => setSelectedProductId(product.id)} />
                 ))}

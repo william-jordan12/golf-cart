@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createOrder, getOrders } from '@/lib/db';
+import { createOrder, getOrders, getProducts } from '@/lib/db';
 import { getSession } from '@/lib/auth';
+import { computeOrderTotal, parsePrice } from '@/lib/pricing';
 import { PAYMENT_METHODS, CONTACT_PREFERENCES, type OrderItem } from '@/types';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -63,7 +64,26 @@ export async function POST(req: NextRequest) {
 
   await createOrder(order);
 
-  return NextResponse.json({ ok: true, order: { id: order.id, items: order.items, paymentMethod, contactPreference } }, { status: 201 });
+  let lineItems: { name: string; model: string; quantity: number; price: number | null }[] = [];
+  let total: number | null = null;
+  try {
+    const products = await getProducts();
+    const priceById = new Map(products.map((p) => [p.id, parsePrice(p.price)]));
+    lineItems = items.map((item) => ({
+      name: item.name,
+      model: item.model,
+      quantity: item.quantity,
+      price: priceById.get(item.productId) ?? null,
+    }));
+    total = computeOrderTotal(lineItems.map((li) => (li.price === null ? null : li.price * li.quantity)));
+  } catch (e) {
+    console.error('Failed to compute order total:', e);
+  }
+
+  return NextResponse.json(
+    { ok: true, order: { id: order.id, items: order.items, paymentMethod, contactPreference }, lineItems, total },
+    { status: 201 }
+  );
 }
 
 export async function GET(req: NextRequest) {

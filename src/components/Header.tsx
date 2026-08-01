@@ -25,8 +25,8 @@ export default function Header({ settings, categories }: { settings: SiteSetting
 
   const mobileItems = [
     ...navItems.slice(0, 6),
-    { label: 'Reviews', href: '/#reviews' },
-    { label: 'FAQ', href: '/#faq' },
+    { label: 'Reviews', href: '/reviews' },
+    { label: 'FAQ', href: '/faq' },
     navItems[6],
   ];
 
