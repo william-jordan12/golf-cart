@@ -1,6 +1,6 @@
 import { Pool } from '@neondatabase/serverless';
 import bcrypt from 'bcryptjs';
-import type { Product, Category, SiteSettings, AdminUser, Order } from '@/types';
+import type { Product, Category, SiteSettings, AdminUser, Order, Notification } from '@/types';
 import seedProducts from '@/data/products.json';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -31,6 +31,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   address: 'No. 1888, Global Industrial Park',
   facebook: 'https://facebook.com/eagleev',
   linkedin: 'https://linkedin.com/company/eagleev',
+  visitorNotifications: 'on',
 };
 
 const SCHEMA_SQL = `
@@ -91,6 +92,25 @@ const SCHEMA_SQL = `
     "contactPreference" TEXT NOT NULL,
     notes TEXT NOT NULL DEFAULT '',
     status TEXT NOT NULL DEFAULT 'new',
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE TABLE IF NOT EXISTS visits (
+    id SERIAL PRIMARY KEY,
+    path TEXT NOT NULL DEFAULT '/',
+    referrer TEXT NOT NULL DEFAULT '',
+    "sessionId" TEXT NOT NULL DEFAULT '',
+    ip TEXT NOT NULL DEFAULT '',
+    "userAgent" TEXT NOT NULL DEFAULT '',
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE TABLE IF NOT EXISTS notifications (
+    id SERIAL PRIMARY KEY,
+    type TEXT NOT NULL DEFAULT 'visit',
+    title TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL DEFAULT '',
+    read BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now()
   );
 `;
@@ -414,4 +434,63 @@ export async function getOrder(id: string): Promise<Order | null> {
 
 export async function updateOrderStatus(id: string, status: string): Promise<void> {
   await query('UPDATE orders SET status = $1 WHERE id = $2', [status, id]);
+}
+
+export interface VisitInput {
+  path: string;
+  referrer: string;
+  sessionId: string;
+  ip: string;
+  userAgent: string;
+}
+
+export async function recordVisit(input: VisitInput): Promise<boolean> {
+  const seen = await query<{ id: number }>('SELECT id FROM visits WHERE "sessionId" = $1 LIMIT 1', [input.sessionId]);
+  if (seen.length > 0) return false;
+
+  await query(
+    'INSERT INTO visits (path, referrer, "sessionId", ip, "userAgent") VALUES ($1, $2, $3, $4, $5)',
+    [input.path, input.referrer, input.sessionId, input.ip, input.userAgent]
+  );
+
+  const map = await getSettingsMap();
+  if (map.visitorNotifications === 'off') return true;
+
+  const siteName = map.siteName || 'site';
+  const title = `New visitor on ${siteName}`;
+  const body = `Someone visited ${input.path || '/'}${input.referrer ? ` · from ${input.referrer.slice(0, 80)}` : ''}`;
+  await query('INSERT INTO notifications (type, title, body) VALUES ($1, $2, $3)', ['visit', title, body]);
+  return true;
+}
+
+export async function getNotifications(): Promise<{ notifications: Notification[]; unread: number }> {
+  const rows = await query<any>('SELECT * FROM notifications ORDER BY "createdAt" DESC LIMIT 100');
+  const count = await query<{ count: number }>('SELECT COUNT(*)::int AS count FROM notifications WHERE read = false');
+  return {
+    notifications: rows.map((r) => ({
+      id: r.id,
+      type: r.type,
+      title: r.title,
+      body: r.body,
+      read: r.read,
+      createdAt: r.createdAt,
+    })),
+    unread: count[0]?.count ?? 0,
+  };
+}
+
+export async function markNotificationRead(id: number): Promise<void> {
+  await query('UPDATE notifications SET read = true WHERE id = $1', [id]);
+}
+
+export async function markAllNotificationsRead(): Promise<void> {
+  await query('UPDATE notifications SET read = true');
+}
+
+export async function deleteNotification(id: number): Promise<void> {
+  await query('DELETE FROM notifications WHERE id = $1', [id]);
+}
+
+export async function clearNotifications(): Promise<void> {
+  await query('DELETE FROM notifications');
 }

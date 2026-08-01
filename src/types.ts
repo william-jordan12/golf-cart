@@ -52,6 +52,15 @@ export interface SiteSettings {
   linkedin: string;
 }
 
+export interface Notification {
+  id: number;
+  type: string;
+  title: string;
+  body: string;
+  read: boolean;
+  createdAt: string;
+}
+
 export interface AdminUser {
   id: number;
   username: string;

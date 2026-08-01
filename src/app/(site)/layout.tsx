@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import InquiryBasket from "@/components/InquiryBasket";
 import RFQButton from "@/components/RFQButton";
+import VisitorTracker from "@/components/VisitorTracker";
 import { getSettings, getCategories, getFallbackSettings } from "@/lib/db";
 import type { SiteSettings, Category } from "@/types";
 
@@ -40,6 +41,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Footer settings={settings} categories={categories} />
       <InquiryBasket />
       <RFQButton />
+      <VisitorTracker />
     </>
   );
 }

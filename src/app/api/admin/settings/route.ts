@@ -13,6 +13,7 @@ const ALLOWED_KEYS = [
   'address',
   'facebook',
   'linkedin',
+  'visitorNotifications',
 ];
 
 export async function GET() {

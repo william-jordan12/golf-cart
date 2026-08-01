@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-const FIELDS = [
+const FIELDS: { key: string; label: string; placeholder?: string; type?: string; helper?: string }[] = [
   { key: 'siteName', label: 'Site Name', placeholder: 'Eagle EV' },
   { key: 'email', label: 'Email Address', placeholder: 'sales@eagle-ev.com', type: 'email' },
   { key: 'phone', label: 'Phone Number', placeholder: '+86 123 456 7890' },
@@ -12,6 +12,7 @@ const FIELDS = [
   { key: 'address', label: 'Address', placeholder: 'Enter your company address' },
   { key: 'facebook', label: 'Facebook URL', placeholder: 'https://facebook.com/...', type: 'url' },
   { key: 'linkedin', label: 'LinkedIn URL', placeholder: 'https://linkedin.com/company/...', type: 'url' },
+  { key: 'visitorNotifications', label: 'Visitor notifications', type: 'toggle', helper: 'Notify me in the admin panel when a new visitor enters the site' },
 ];
 
 export default function SettingsForm({ initial }: { initial: Record<string, string> }) {
@@ -19,7 +20,7 @@ export default function SettingsForm({ initial }: { initial: Record<string, stri
   const [form, setForm] = useState<Record<string, string>>(() => {
     const state: Record<string, string> = {};
     for (const field of FIELDS) {
-      state[field.key] = initial[field.key] || '';
+      state[field.key] = initial[field.key] || (field.type === 'toggle' ? 'on' : '');
     }
     return state;
   });
@@ -59,18 +60,40 @@ export default function SettingsForm({ initial }: { initial: Record<string, stri
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-          {FIELDS.map((field) => (
-            <div key={field.key}>
-              <label className="block text-xs font-medium text-slate-600 mb-1">{field.label}</label>
-              <input
-                type={field.type || 'text'}
-                value={form[field.key]}
-                onChange={(e) => setForm((f) => ({ ...f, [field.key]: e.target.value }))}
-                placeholder={field.placeholder}
-                className="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-white"
-              />
-            </div>
-          ))}
+          {FIELDS.map((field) =>
+            field.type === 'toggle' ? (
+              <div key={field.key} className="flex items-center justify-between gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">{field.label}</label>
+                  {field.helper && <p className="text-xs text-slate-400 mt-0.5">{field.helper}</p>}
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={form[field.key] === 'on'}
+                  onClick={() => setForm((f) => ({ ...f, [field.key]: f[field.key] === 'on' ? 'off' : 'on' }))}
+                  className={`w-11 h-6 rounded-full transition-colors shrink-0 ${form[field.key] === 'on' ? 'bg-emerald-600' : 'bg-slate-300'}`}
+                >
+                  <span
+                    className={`block w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                      form[field.key] === 'on' ? 'translate-x-5' : 'translate-x-0.5'
+                    }`}
+                  />
+                </button>
+              </div>
+            ) : (
+              <div key={field.key}>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{field.label}</label>
+                <input
+                  type={field.type || 'text'}
+                  value={form[field.key]}
+                  onChange={(e) => setForm((f) => ({ ...f, [field.key]: e.target.value }))}
+                  placeholder={field.placeholder}
+                  className="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 bg-white"
+                />
+              </div>
+            )
+          )}
         </div>
         <button type="submit" disabled={saving} className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-medium px-6 py-2.5 rounded-lg transition-colors">
           {saving ? 'Saving...' : 'Save Settings'}
