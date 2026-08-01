@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import type { Notification } from '@/types';
 
 interface ToastState {
-  id: number;
   title: string;
   body: string;
   extra?: number;
@@ -17,8 +16,9 @@ export default function AdminNotificationCenter() {
   const [permission, setPermission] = useState<'default' | 'granted' | 'denied'>('default');
   const [enableOpen, setEnableOpen] = useState(false);
   const prevUnread = useRef<number | null>(null);
+  const didInitialSummary = useRef(false);
+  const lastShownKey = useRef<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastShownId = useRef<number | null>(null);
 
   const enableNotifications = async () => {
     if (typeof Notification === 'undefined') return;
@@ -31,17 +31,17 @@ export default function AdminNotificationCenter() {
     }
   };
 
-  const showToast = useCallback((n: Notification, extra?: number) => {
-    if (lastShownId.current === n.id) return;
-    lastShownId.current = n.id;
+  const showToast = useCallback((title: string, body: string, key: string, extra?: number) => {
+    if (lastShownKey.current === key) return;
+    lastShownKey.current = key;
 
     if (toastTimer.current) clearTimeout(toastTimer.current);
-    setToast({ id: n.id, title: n.title || 'New visitor', body: n.body || '', extra });
-    toastTimer.current = setTimeout(() => setToast(null), 8000);
+    setToast({ title: title || 'New visitor', body: body || '', extra });
+    toastTimer.current = setTimeout(() => setToast(null), 9000);
 
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       try {
-        new Notification(n.title || 'New visitor', { body: n.body || '' });
+        new Notification(title || 'New visitor', { body: body || '' });
       } catch {}
     }
   }, []);
@@ -59,11 +59,28 @@ export default function AdminNotificationCenter() {
       const prev = prevUnread.current;
       prevUnread.current = unread;
 
-      if (prev !== null && unread > prev) {
+      if (prev === null) {
+        if (unread > 0 && !didInitialSummary.current) {
+          didInitialSummary.current = true;
+          showToast(
+            `You have ${unread} new visitor notification${unread === 1 ? '' : 's'}`,
+            'A visitor recently entered your site. Click View for details.',
+            'initial-summary'
+          );
+        }
+        return;
+      }
+
+      if (unread > prev) {
         const latest = notifications.find((n) => !n.read) || notifications[0];
         if (latest) {
           const delta = unread - prev;
-          showToast(latest, delta > 1 ? delta : undefined);
+          showToast(
+            latest.title || 'New visitor',
+            latest.body || '',
+            `live-${latest.id}`,
+            delta > 1 ? delta : undefined
+          );
         }
       }
     } catch {}
@@ -75,11 +92,17 @@ export default function AdminNotificationCenter() {
     }
 
     fetchUnread();
-    const interval = setInterval(fetchUnread, 10000);
+    const interval = setInterval(fetchUnread, 5000);
 
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') fetchUnread();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('focus', fetchUnread);
+
     return () => {
       clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('focus', fetchUnread);
     };
   }, [fetchUnread]);
