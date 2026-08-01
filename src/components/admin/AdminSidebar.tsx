@@ -22,15 +22,13 @@ export default function AdminSidebar() {
     const load = async () => {
       try {
         const res = await fetch('/api/admin/notifications');
-        if (res.ok) {
-          const data = await res.json();
-          setUnread(data.unread || 0);
-        }
+        if (res.ok) setUnread((await res.json()).unread || 0);
       } catch {}
     };
     load();
-    const timer = setInterval(load, 30000);
-    return () => clearInterval(timer);
+    const onUnread = (e: Event) => setUnread((e as CustomEvent<number>).detail || 0);
+    window.addEventListener('admin:unread', onUnread);
+    return () => window.removeEventListener('admin:unread', onUnread);
   }, []);
 
   const handleLogout = async () => {

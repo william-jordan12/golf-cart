@@ -30,6 +30,8 @@ export default function NotificationsManager() {
 
   useEffect(() => {
     refresh();
+    const timer = setInterval(refresh, 10000);
+    return () => clearInterval(timer);
   }, [refresh]);
 
   const act = async (method: string, body: Record<string, unknown>) => {
