@@ -70,10 +70,21 @@ export default function ProductForm({ product, categories }: { product?: Product
           </div>
           <div>
             <label className={labelClass}>Category *</label>
-            <input required list="category-options" value={form.category || ''} onChange={(e) => set('category', e.target.value)} className={inputClass} placeholder="Pick or type a category" />
-            <datalist id="category-options">
-              {categoryNames.map((name) => <option key={name} value={name} />)}
-            </datalist>
+            <select
+              required
+              value={form.category || ''}
+              onChange={(e) => set('category', e.target.value)}
+              className={inputClass}
+            >
+              <option value="" disabled>
+                Select a category
+              </option>
+              {categoryNames.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className={labelClass}>Price (USD)</label>
