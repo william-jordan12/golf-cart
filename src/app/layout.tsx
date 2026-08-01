@@ -20,10 +20,16 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     "A leading B2B manufacturer of electric golf carts, utility trucks, sightseeing shuttles, and custom EV solutions. ISO9001 & CE certified. Exporting to 100+ countries since 2000.";
   return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://golf-cart.vercel.app"),
     title,
     description,
     keywords: ["electric golf cart", "EV manufacturer", "utility truck", "shuttle bus", "electric vehicle", "golf cart supplier", "B2B EV"],
-    openGraph: { title, description, type: "website", locale: "en_US" },
+    openGraph: { title, description, type: "website", locale: "en_US", siteName },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 
