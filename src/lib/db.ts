@@ -365,6 +365,10 @@ export async function getAdminByUsername(username: string): Promise<AdminUser | 
   return rows.length > 0 ? rows[0] : null;
 }
 
+export async function updateAdminPassword(username: string, passwordHash: string): Promise<void> {
+  await query('UPDATE admins SET "passwordHash" = $1 WHERE username = $2', [passwordHash, username]);
+}
+
 export async function saveImage(id: string, data: string, mime: string): Promise<void> {
   await query('INSERT INTO images (id, data, mime) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING', [id, data, mime]);
 }
