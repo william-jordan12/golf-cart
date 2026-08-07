@@ -61,6 +61,16 @@ export interface Notification {
   createdAt: string;
 }
 
+export interface ChatMessage {
+  id: number;
+  name: string;
+  email: string;
+  message: string;
+  page: string;
+  read: boolean;
+  createdAt: string;
+}
+
 export interface AdminUser {
   id: number;
   username: string;

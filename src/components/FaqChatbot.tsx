@@ -38,6 +38,11 @@ export default function FaqChatbot() {
     setInput('');
     setMessages((m) => [...m, { role: 'user', text }]);
     setTyping(true);
+    fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, page: window.location.pathname }),
+    }).catch(() => {});
     const item = findFaqAnswer(text);
     setTimeout(() => {
       setTyping(false);

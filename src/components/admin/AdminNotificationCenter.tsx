@@ -56,6 +56,14 @@ export default function AdminNotificationCenter() {
 
       window.dispatchEvent(new CustomEvent('admin:unread', { detail: unread }));
 
+      try {
+        const msgRes = await fetch('/api/admin/messages', { cache: 'no-store' });
+        if (msgRes.ok) {
+          const msgData = await msgRes.json();
+          window.dispatchEvent(new CustomEvent('admin:msgUnread', { detail: msgData.unread || 0 }));
+        }
+      } catch {}
+
       const prev = prevUnread.current;
       prevUnread.current = unread;
 
@@ -63,8 +71,8 @@ export default function AdminNotificationCenter() {
         if (unread > 0 && !didInitialSummary.current) {
           didInitialSummary.current = true;
           showToast(
-            `You have ${unread} new visitor notification${unread === 1 ? '' : 's'}`,
-            'A visitor recently entered your site. Click View for details.',
+            `You have ${unread} new notification${unread === 1 ? '' : 's'}`,
+            'New visitor or chat activity on your site. Click View for details.',
             'initial-summary'
           );
         }
@@ -76,7 +84,7 @@ export default function AdminNotificationCenter() {
         if (latest) {
           const delta = unread - prev;
           showToast(
-            latest.title || 'New visitor',
+            latest.title || 'New activity',
             latest.body || '',
             `live-${latest.id}`,
             delta > 1 ? delta : undefined
@@ -124,7 +132,7 @@ export default function AdminNotificationCenter() {
         {enableOpen && (
           <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-[calc(100vw-2rem)] max-w-sm p-4">
             <p className="text-sm font-semibold text-slate-800">Enable popup notifications?</p>
-            <p className="text-xs text-slate-500 mt-1">Get an on-screen popup whenever a new visitor enters the site. Click Allow on the browser prompt.</p>
+            <p className="text-xs text-slate-500 mt-1">Get an on-screen popup whenever a new visitor enters the site or a visitor sends a chat message. Click Allow on the browser prompt.</p>
             <div className="flex gap-2 mt-3">
               <button
                 onClick={enableNotifications}
@@ -159,7 +167,7 @@ export default function AdminNotificationCenter() {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-slate-800">{toast.title}</p>
                   <p className="text-sm text-slate-600 break-words">{toast.body}</p>
-                  {toast.extra && <p className="text-xs text-emerald-700 font-medium mt-0.5">+{toast.extra} more new visitor{toast.extra === 1 ? '' : 's'}</p>}
+                  {toast.extra && <p className="text-xs text-emerald-700 font-medium mt-0.5">+{toast.extra} more new notification{toast.extra === 1 ? '' : 's'}</p>}
                 </div>
                 <div className="flex flex-col gap-1 shrink-0">
                   <button

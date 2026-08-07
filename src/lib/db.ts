@@ -1,6 +1,6 @@
 import { Pool } from '@neondatabase/serverless';
 import bcrypt from 'bcryptjs';
-import type { Product, Category, SiteSettings, AdminUser, Order, Notification } from '@/types';
+import type { Product, Category, SiteSettings, AdminUser, Order, Notification, ChatMessage } from '@/types';
 import seedProducts from '@/data/products.json';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -110,6 +110,16 @@ const SCHEMA_SQL = `
     type TEXT NOT NULL DEFAULT 'visit',
     title TEXT NOT NULL DEFAULT '',
     body TEXT NOT NULL DEFAULT '',
+    read BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE TABLE IF NOT EXISTS chat_messages (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
+    message TEXT NOT NULL,
+    page TEXT NOT NULL DEFAULT '',
     read BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now()
   );
@@ -497,4 +507,56 @@ export async function deleteNotification(id: number): Promise<void> {
 
 export async function clearNotifications(): Promise<void> {
   await query('DELETE FROM notifications');
+}
+
+export interface ChatMessageInput {
+  message: string;
+  page?: string;
+  name?: string;
+  email?: string;
+}
+
+export async function createChatMessage(input: ChatMessageInput): Promise<void> {
+  await query(
+    'INSERT INTO chat_messages (name, email, message, page) VALUES ($1, $2, $3, $4)',
+    [input.name || '', input.email || '', input.message, input.page || '']
+  );
+  await query('INSERT INTO notifications (type, title, body) VALUES ($1, $2, $3)', [
+    'message',
+    'New chat message',
+    input.message.slice(0, 240),
+  ]);
+}
+
+export async function getChatMessages(): Promise<{ messages: ChatMessage[]; unread: number }> {
+  const rows = await query<any>('SELECT * FROM chat_messages ORDER BY "createdAt" DESC LIMIT 200');
+  const count = await query<{ count: number }>('SELECT COUNT(*)::int AS count FROM chat_messages WHERE read = false');
+  return {
+    messages: rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      email: r.email,
+      message: r.message,
+      page: r.page,
+      read: r.read,
+      createdAt: r.createdAt,
+    })),
+    unread: count[0]?.count ?? 0,
+  };
+}
+
+export async function markChatMessageRead(id: number): Promise<void> {
+  await query('UPDATE chat_messages SET read = true WHERE id = $1', [id]);
+}
+
+export async function markAllChatMessagesRead(): Promise<void> {
+  await query('UPDATE chat_messages SET read = true');
+}
+
+export async function deleteChatMessage(id: number): Promise<void> {
+  await query('DELETE FROM chat_messages WHERE id = $1', [id]);
+}
+
+export async function clearChatMessages(): Promise<void> {
+  await query('DELETE FROM chat_messages');
 }

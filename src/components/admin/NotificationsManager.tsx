@@ -49,7 +49,7 @@ export default function NotificationsManager() {
         <div>
           <h1 className="text-2xl font-bold text-slate-800">Notifications</h1>
           <p className="text-sm text-slate-500 mt-1">
-            {unread > 0 ? `${unread} unread visitor notification${unread === 1 ? '' : 's'}` : 'No unread notifications'}
+            {unread > 0 ? `${unread} unread notification${unread === 1 ? '' : 's'}` : 'No unread notifications'}
           </p>
         </div>
         <div className="flex gap-2">
@@ -76,7 +76,7 @@ export default function NotificationsManager() {
         <p className="text-sm text-slate-500">Loading...</p>
       ) : notifications.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-200 p-10 text-center">
-          <p className="text-slate-500">No notifications yet. When a new visitor enters the site, you&apos;ll see it here.</p>
+          <p className="text-slate-500">No notifications yet. When a new visitor enters the site or a visitor sends a chat message, you&apos;ll see it here.</p>
         </div>
       ) : (
         <div className="space-y-3">
