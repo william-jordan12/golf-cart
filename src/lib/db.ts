@@ -123,6 +123,14 @@ const SCHEMA_SQL = `
     read BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now()
   );
+
+  CREATE TABLE IF NOT EXISTS push_subscriptions (
+    id SERIAL PRIMARY KEY,
+    endpoint TEXT UNIQUE NOT NULL,
+    keys JSONB NOT NULL DEFAULT '{}',
+    username TEXT NOT NULL DEFAULT '',
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
 `;
 
 async function seed() {
@@ -474,7 +482,15 @@ export async function recordVisit(input: VisitInput): Promise<boolean> {
   const title = `New visitor on ${siteName}`;
   const body = `Someone visited ${input.path || '/'}${input.referrer ? ` · from ${input.referrer.slice(0, 80)}` : ''}`;
   await query('INSERT INTO notifications (type, title, body) VALUES ($1, $2, $3)', ['visit', title, body]);
+  await sendPush(title, body, '/admin/notifications');
   return true;
+}
+
+async function sendPush(title: string, body: string, url: string): Promise<void> {
+  try {
+    const { sendPushNotification } = await import('@/lib/push');
+    await sendPushNotification(title, body, url);
+  } catch {}
 }
 
 export async function getNotifications(): Promise<{ notifications: Notification[]; unread: number }> {
@@ -526,6 +542,7 @@ export async function createChatMessage(input: ChatMessageInput): Promise<void> 
     'New chat message',
     input.message.slice(0, 240),
   ]);
+  await sendPush('New chat message', input.message.slice(0, 240), '/admin/messages');
 }
 
 export async function getChatMessages(): Promise<{ messages: ChatMessage[]; unread: number }> {
@@ -559,4 +576,26 @@ export async function deleteChatMessage(id: number): Promise<void> {
 
 export async function clearChatMessages(): Promise<void> {
   await query('DELETE FROM chat_messages');
+}
+
+export interface PushSubscriptionRow {
+  endpoint: string;
+  keys: Record<string, string>;
+  username: string;
+}
+
+export async function savePushSubscription(endpoint: string, keys: Record<string, string>, username: string): Promise<void> {
+  await query(
+    'INSERT INTO push_subscriptions (endpoint, keys, username) VALUES ($1, $2, $3) ON CONFLICT (endpoint) DO UPDATE SET keys = EXCLUDED.keys, username = EXCLUDED.username, "createdAt" = now()',
+    [endpoint, JSON.stringify(keys), username]
+  );
+}
+
+export async function removePushSubscription(endpoint: string): Promise<void> {
+  await query('DELETE FROM push_subscriptions WHERE endpoint = $1', [endpoint]);
+}
+
+export async function getPushSubscriptions(): Promise<PushSubscriptionRow[]> {
+  const rows = await query<any>('SELECT endpoint, keys, username FROM push_subscriptions');
+  return rows.map((r) => ({ endpoint: r.endpoint, keys: parseJson(r.keys) ?? {}, username: r.username }));
 }

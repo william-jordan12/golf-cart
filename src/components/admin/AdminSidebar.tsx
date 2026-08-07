@@ -43,6 +43,17 @@ export default function AdminSidebar() {
   }, []);
 
   const handleLogout = async () => {
+    const endpoint = window.localStorage.getItem('gcm_push_endpoint');
+    if (endpoint) {
+      try {
+        await fetch('/api/admin/push-subscribe', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint }),
+        });
+      } catch {}
+      window.localStorage.removeItem('gcm_push_endpoint');
+    }
     await fetch('/api/admin/logout', { method: 'POST' });
     router.push('/admin/login');
     router.refresh();
