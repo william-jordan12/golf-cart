@@ -4,7 +4,7 @@ import "./globals.css";
 import { getSettings, getFallbackSettings } from "@/lib/db";
 import type { SiteSettings } from "@/types";
 import CookieConsent from "@/components/CookieConsent";
-import FaqChatbot from "@/components/FaqChatbot";
+import TawkWidget from "@/components/TawkWidget";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col bg-slate-50">
         {children}
         <CookieConsent />
-        <FaqChatbot />
+        <TawkWidget />
       </body>
     </html>
   );
